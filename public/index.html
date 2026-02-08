@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Survey Platform - API Test</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%);
+      color: white;
+      padding: 30px 0;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    header p {
+      text-align: center;
+      margin-top: 10px;
+      opacity: 0.9;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin: 30px 0 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 12px 24px;
+      background: white;
+      border: 2px solid #1976D2;
+      color: #1976D2;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+
+    .tab-btn:hover {
+      background: #e3f2fd;
+    }
+
+    .tab-btn.active {
+      background: #1976D2;
+      color: white;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      padding: 30px;
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      color: #1976D2;
+      margin-bottom: 20px;
+      font-size: 1.3rem;
+      border-bottom: 2px solid #e3f2fd;
+      padding-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #555;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.3s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: #1976D2;
+    }
+
+    textarea {
+      min-height: 150px;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 13px;
+    }
+
+    .btn {
+      padding: 12px 28px;
+      background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(25, 118, 210, 0.4);
+    }
+
+    .btn-secondary {
+      background: #757575;
+    }
+
+    .btn-secondary:hover {
+      box-shadow: 0 4px 12px rgba(117, 117, 117, 0.4);
+    }
+
+    .response-box {
+      background: #f8f9fa;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 20px;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .response-box.success {
+      border-color: #4caf50;
+      background: #e8f5e9;
+    }
+
+    .response-box.error {
+      border-color: #f44336;
+      background: #ffebee;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .api-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .api-endpoint {
+      background: #f5f5f5;
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 4px solid #1976D2;
+    }
+
+    .api-endpoint .method {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-right: 10px;
+    }
+
+    .method.get { background: #4caf50; color: white; }
+    .method.post { background: #2196f3; color: white; }
+    .method.put { background: #ff9800; color: white; }
+    .method.delete { background: #f44336; color: white; }
+
+    .api-endpoint .path {
+      font-family: monospace;
+      color: #333;
+    }
+
+    .api-endpoint .desc {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #888;
+      font-size: 14px;
+    }
+
+    .inline-form {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .inline-form .form-group {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 768px) {
+      .inline-form {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>Online Survey Platform</h1>
+    <p>RESTful API Testing Interface</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('overview')">Overview</button>
+    <button class="tab-btn" onclick="showTab('admin')">Admin Panel</button>
+    <button class="tab-btn" onclick="showTab('participant')">Participant</button>
+    <button class="tab-btn" onclick="showTab('insights')">AI Insights</button>
+  </div>
+
+  <!-- Overview Tab -->
+  <div id="tab-overview" class="tab-content">
+    <div class="card">
+      <h2>API Endpoints</h2>
+      <div class="api-info">
+        <div class="api-endpoint">
+          <span class="method post">POST</span>
+          <span class="path">/api/surveys</span>
+          <p class="desc">Create a new survey (Admin)</p>
+        </div>
+        <div class="api-endpoint">
+          <span class="method get">GET</span>
+          <span class="path">/api/surveys</span>
+          <p class="desc">List all surveys (Admin)</p>
+        </div>
+        <div class="api-endpoint">
+          <span class="method get">GET</span>
+          <span class="path">/api/surveys/:id</span>
+          <p class="desc">Get survey by ID (Admin)</p>
+        </div>
+        <div class="api-endpoint">
+          <span class="method put">PUT</span>
+          <span class="path">/api/surveys/:id</span>
+          <p class="desc">Update survey (Admin)</p>
+        </div>
+        <div class="api-endpoint">
+          <span class="method delete">DELETE</span>
+          <span class="path">/api/surveys/:id</span>
+          <p class="desc">Delete survey (Admin)</p>
+        </div>
+        <div class="api-endpoint">
+          <span class="method get">GET</span>
+          <span class="path">/api/surveys/token/:token</span>
+          <p class="desc">Get survey by token (Public)</p>
+        </div>
+        <div class="api-endpoint">
+          <span class="method post">POST</span>
+          <span class="path">/api/surveys/token/:token/responses</span>
+          <p class="desc">Submit response (Public)</p>
+        </div>
+        <div class="api-endpoint">
+          <span class="method get">GET</span>
+          <span class="path">/api/surveys/:id/responses</span>
+          <p class="desc">Get responses (Admin)</p>
+        </div>
+        <div class="api-endpoint">
+          <span class="method post">POST</span>
+          <span class="path">/api/surveys/:id/insights</span>
+          <p class="desc">Generate AI insights (Admin)</p>
+        </div>
+        <div class="api-endpoint">
+          <span class="method get">GET</span>
+          <span class="path">/api/surveys/:id/insights</span>
+          <p class="desc">Get AI insights (Admin)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Quick Health Check</h2>
+      <button class="btn" onclick="healthCheck()">Check API Status</button>
+      <div id="health-response" class="response-box hidden"></div>
+    </div>
+  </div>
+
+  <!-- Admin Tab -->
+  <div id="tab-admin" class="tab-content hidden">
+    <div class="card">
+      <h2>Admin Authentication</h2>
+      <div class="form-group">
+        <label>API Key</label>
+        <input type="password" id="api-key" placeholder="Enter your admin API key" value="osp-admin-secret-key-2026">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Create Survey</h2>
+      <div class="form-group">
+        <label>Survey JSON</label>
+        <textarea id="create-survey-json">{
+  "title": "Course Feedback Survey",
+  "questions": [
+    {
+      "text": "How would you rate the overall course quality?",
+      "type": "LIKERT",
+      "specifications": {
+        "min": 1,
+        "max": 5,
+        "minLabel": "Poor",
+        "maxLabel": "Excellent"
+      }
+    },
+    {
+      "text": "Which topic was most helpful?",
+      "type": "MULTIPLE_CHOICE",
+      "specifications": {
+        "choices": ["Introduction", "Core Concepts", "Advanced Topics", "Practical Examples"]
+      }
+    },
+    {
+      "text": "Any additional comments?",
+      "type": "TEXTBOX",
+      "specifications": {
+        "maxLength": 500
+      }
+    }
+  ]
+}</textarea>
+      </div>
+      <button class="btn" onclick="createSurvey()">Create Survey</button>
+      <div id="create-response" class="response-box hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2>List All Surveys</h2>
+      <button class="btn" onclick="listSurveys()">Fetch Surveys</button>
+      <div id="list-response" class="response-box hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2>Get Survey Responses</h2>
+      <div class="inline-form">
+        <div class="form-group">
+          <label>Survey ID</label>
+          <input type="text" id="response-survey-id" placeholder="Enter survey ID">
+        </div>
+        <button class="btn" onclick="getResponses()">Get Responses</button>
+      </div>
+      <div id="responses-response" class="response-box hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2>Delete Survey</h2>
+      <div class="inline-form">
+        <div class="form-group">
+          <label>Survey ID</label>
+          <input type="text" id="delete-survey-id" placeholder="Enter survey ID to delete">
+        </div>
+        <button class="btn btn-secondary" onclick="deleteSurvey()">Delete Survey</button>
+      </div>
+      <div id="delete-response" class="response-box hidden"></div>
+    </div>
+  </div>
+
+  <!-- Participant Tab -->
+  <div id="tab-participant" class="tab-content hidden">
+    <div class="card">
+      <h2>Load Survey by Token</h2>
+      <div class="inline-form">
+        <div class="form-group">
+          <label>Survey Token (5 characters)</label>
+          <input type="text" id="survey-token" placeholder="e.g., Ab12X" maxlength="5">
+        </div>
+        <button class="btn" onclick="loadSurvey()">Load Survey</button>
+      </div>
+      <div id="load-response" class="response-box hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2>Submit Response</h2>
+      <div class="form-group">
+        <label>Survey Token</label>
+        <input type="text" id="submit-token" placeholder="Enter survey token" maxlength="5">
+      </div>
+      <div class="form-group">
+        <label>Response JSON</label>
+        <textarea id="submit-response-json">{
+  "answers": [
+    { "questionIndex": 0, "value": 4 },
+    { "questionIndex": 1, "value": "Core Concepts" },
+    { "questionIndex": 2, "value": "Great course, learned a lot!" }
+  ]
+}</textarea>
+      </div>
+      <button class="btn" onclick="submitResponse()">Submit Response</button>
+      <div id="submit-response" class="response-box hidden"></div>
+    </div>
+  </div>
+
+  <!-- AI Insights Tab -->
+  <div id="tab-insights" class="tab-content hidden">
+    <div class="card">
+      <h2>Generate AI Insights</h2>
+      <p style="margin-bottom: 20px; color: #666;">
+        AI-powered analysis of survey responses using Qwen LLM. The analysis identifies patterns
+        and provides actionable insights (200-250 words).
+      </p>
+      <div class="inline-form">
+        <div class="form-group">
+          <label>Survey ID</label>
+          <input type="text" id="insight-survey-id" placeholder="Enter survey ID">
+        </div>
+        <button class="btn" onclick="generateInsights()">Generate Insights</button>
+      </div>
+      <div id="insights-response" class="response-box hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2>Get Existing Insights</h2>
+      <div class="inline-form">
+        <div class="form-group">
+          <label>Survey ID</label>
+          <input type="text" id="get-insight-survey-id" placeholder="Enter survey ID">
+        </div>
+        <button class="btn" onclick="getInsights()">Get Insights</button>
+      </div>
+      <div id="get-insights-response" class="response-box hidden"></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>Online Survey Platform &copy; 2026 | Built with Express.js + TypeScript + MongoDB</p>
+</footer>
+
+<script>
+  const API_BASE = '/api';
+
+  // Tab switching
+  function showTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.remove('hidden');
+    event.target.classList.add('active');
+  }
+
+  // Show response in a box
+  function showResponse(elementId, data, isSuccess = true) {
+    const box = document.getElementById(elementId);
+    box.classList.remove('hidden', 'success', 'error');
+    box.classList.add(isSuccess ? 'success' : 'error');
+    box.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+  }
+
+  // Get API key
+  function getApiKey() {
+    return document.getElementById('api-key').value;
+  }
+
+  // Health check
+  async function healthCheck() {
+    try {
+      const res = await fetch(API_BASE + '/health');
+      const data = await res.json();
+      showResponse('health-response', data, res.ok);
+    } catch (err) {
+      showResponse('health-response', { error: err.message }, false);
+    }
+  }
+
+  // Create survey
+  async function createSurvey() {
+    try {
+      const json = document.getElementById('create-survey-json').value;
+      const res = await fetch(API_BASE + '/surveys', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-API-Key': getApiKey()
+        },
+        body: json
+      });
+      const data = await res.json();
+      showResponse('create-response', data, res.ok);
+    } catch (err) {
+      showResponse('create-response', { error: err.message }, false);
+    }
+  }
+
+  // List surveys
+  async function listSurveys() {
+    try {
+      const res = await fetch(API_BASE + '/surveys', {
+        headers: { 'X-API-Key': getApiKey() }
+      });
+      const data = await res.json();
+      showResponse('list-response', data, res.ok);
+    } catch (err) {
+      showResponse('list-response', { error: err.message }, false);
+    }
+  }
+
+  // Get responses
+  async function getResponses() {
+    try {
+      const id = document.getElementById('response-survey-id').value;
+      const res = await fetch(API_BASE + '/surveys/' + id + '/responses', {
+        headers: { 'X-API-Key': getApiKey() }
+      });
+      const data = await res.json();
+      showResponse('responses-response', data, res.ok);
+    } catch (err) {
+      showResponse('responses-response', { error: err.message }, false);
+    }
+  }
+
+  // Delete survey
+  async function deleteSurvey() {
+    try {
+      const id = document.getElementById('delete-survey-id').value;
+      if (!confirm('Are you sure you want to delete this survey?')) return;
+      const res = await fetch(API_BASE + '/surveys/' + id, {
+        method: 'DELETE',
+        headers: { 'X-API-Key': getApiKey() }
+      });
+      const data = await res.json();
+      showResponse('delete-response', data, res.ok);
+    } catch (err) {
+      showResponse('delete-response', { error: err.message }, false);
+    }
+  }
+
+  // Load survey by token
+  async function loadSurvey() {
+    try {
+      const token = document.getElementById('survey-token').value;
+      const res = await fetch(API_BASE + '/surveys/token/' + token);
+      const data = await res.json();
+      showResponse('load-response', data, res.ok);
+      if (res.ok) {
+        document.getElementById('submit-token').value = token;
+      }
+    } catch (err) {
+      showResponse('load-response', { error: err.message }, false);
+    }
+  }
+
+  // Submit response
+  async function submitResponse() {
+    try {
+      const token = document.getElementById('submit-token').value;
+      const json = document.getElementById('submit-response-json').value;
+      const res = await fetch(API_BASE + '/surveys/token/' + token + '/responses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: json
+      });
+      const data = await res.json();
+      showResponse('submit-response', data, res.ok);
+    } catch (err) {
+      showResponse('submit-response', { error: err.message }, false);
+    }
+  }
+
+  // Generate AI insights
+  async function generateInsights() {
+    try {
+      const id = document.getElementById('insight-survey-id').value;
+      const res = await fetch(API_BASE + '/surveys/' + id + '/insights', {
+        method: 'POST',
+        headers: { 'X-API-Key': getApiKey() }
+      });
+      const data = await res.json();
+      showResponse('insights-response', data, res.ok);
+    } catch (err) {
+      showResponse('insights-response', { error: err.message }, false);
+    }
+  }
+
+  // Get insights
+  async function getInsights() {
+    try {
+      const id = document.getElementById('get-insight-survey-id').value;
+      const res = await fetch(API_BASE + '/surveys/' + id + '/insights', {
+        headers: { 'X-API-Key': getApiKey() }
+      });
+      const data = await res.json();
+      showResponse('get-insights-response', data, res.ok);
+    } catch (err) {
+      showResponse('get-insights-response', { error: err.message }, false);
+    }
+  }
+</script>
+
+</body>
+</html>
